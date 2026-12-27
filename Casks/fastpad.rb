@@ -7,7 +7,7 @@ cask "fastpad" do
   desc "Text editor that restores tabs, drafts and unsaved edits"
   homepage "https://iposho.github.io/fastpad/"
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "FastPad.app"
 end
