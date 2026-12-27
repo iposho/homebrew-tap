@@ -1,0 +1,25 @@
+name: Update FastPad
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update-fastpad
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 update.py
+      - run: ruby -c Casks/fastpad.rb
+      - name: Publish new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- Casks/fastpad.rb && exit 0
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/Casks/fastpad.rb" \
+            -f message="Update FastPad to the latest stable release" \
+            -f sha="$(git rev-parse HEAD:Casks/fastpad.rb)" \
+            -f content="$(base64 -w0 Casks/fastpad.rb)" --silent
